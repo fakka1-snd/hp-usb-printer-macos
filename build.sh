@@ -46,13 +46,15 @@ fi
 [ -d "$SRC/prnt/hpcups" ] || { echo "ERROR: not an HPLIP source tree: $SRC" >&2; exit 1; }
 echo "==> HPLIP source: $SRC"
 
+python3 "$HERE/patch_hplip.py" "$SRC"
+
 # --- build hpcups ----------------------------------------------------------
 SDK="$(xcrun --show-sdk-path)"
 SHIM="$HERE/shim"
 OBJ="$OUT/obj"
 rm -rf "$OBJ"; mkdir -p "$OBJ"
 
-INCS="-I$SRC -I$SRC/prnt/hpcups -I$SHIM -I$JPEG/include -I$SRC/prnt/hpijs"
+INCS="-I$SRC -I$SRC/common -I$SRC/prnt/hpcups -I$SHIM -I$JPEG/include -I$SRC/prnt/hpijs"
 
 echo "==> Compiling hpcups (C sources)"
 # jccolor.c and jdatadbf.c are C, not C++.  Compiling them with clang++
@@ -86,11 +88,17 @@ if [ -n "$JPEG_DYLIB" ] && [ -f "$JPEG_DYLIB" ]; then
 fi
 
 # --- generate HP's PPDs ----------------------------------------------------
-# macOS ships the CUPS PPD compiler, so no HP tooling is needed.
-echo "==> Generating PPDs from hpcups.drv"
-rm -rf "$OUT/ppd"; mkdir -p "$OUT/ppd"
-ppdc -d "$OUT/ppd" "$SRC/prnt/drv/hpcups.drv" 2>/dev/null || true
-COUNT=$(find "$OUT/ppd" -name '*.ppd*' | wc -l | tr -d ' ')
+echo "==> Generating PPDs from hpcups.drv.in"
+rm -rf "$OUT/ppd"
+mkdir -p "$OUT/ppd"
+sed "s/@VERSION@/$HPLIP_VERSION/g" "$SRC/prnt/drv/hpcups.drv.in" > "$OUT/hpcups.drv"
+ppdc -d "$OUT/ppd" "$OUT/hpcups.drv"
+COUNT=$(find "$OUT/ppd" -name '*.ppd' | wc -l | tr -d ' ')
+[ "$COUNT" -gt 0 ] || { echo "ERROR: no PPDs generated" >&2; exit 1; }
+[ -f "$OUT/ppd/hp-deskjet_2300_series.ppd" ] || {
+  echo "ERROR: DeskJet 2300 PPD was not generated" >&2
+  exit 1
+}
 
 echo
 echo "Built: $OUT/hpcups"

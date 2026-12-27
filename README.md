@@ -125,10 +125,16 @@ Verified end to end on:
 - **macOS 27.0** (build 26A5416b), Apple Silicon, CUPS 2.3.4
 - **HPLIP 3.23.12**
 
-Everything else is **untested by me**. The build produces PPDs for hundreds of models
-because HPLIP supports them, not because I have tried them. If your model appears in
-`build/ppd/` there's a good chance it works — but that's an expectation, not a claim.
-Reports of success or failure on other models are welcome in Issues.
+Additional verification:
+
+- **HP DeskJet 2375** (USB; identified as DeskJet 2300 series) — tested on Intel Mac.
+- **macOS Sonoma 14.8.3**, Intel x86_64, CUPS 2.3.4.
+- HPLIP 3.23.12, with the macOS compatibility patches in this repository.
+
+Everything else is **untested**. The build produces PPDs for hundreds of models
+because HPLIP supports them, not because they have all been tested. If your model
+appears in `build/ppd/` there's a good chance it works — but that's an expectation,
+not a claim. Reports of success or failure on other models are welcome in Issues.
 
 ---
 
@@ -169,6 +175,11 @@ Three parts of HPLIP are Linux-only and are handled explicitly:
 | `hpmud` (HP's USB layer) | stub header; CUPS' own `usb` backend does the I/O | none |
 | D-Bus status channel | compiled out (`HAVE_DBUS` undefined) | no ink / status reporting |
 | `libImageProcessor` | no-op stub — HP ships it as a Linux-only binary | raster passes through unmodified |
+
+**PCL3GUI Ernie filter:** the macOS compatibility patch disables the optional
+`ErnieFilter` stage (`m_run_ernie_filter = false`). This was required for the
+verified HP DeskJet 2375 USB setup. The setting belongs to the shared PCL3GUI
+path, so its effect on other PCL3GUI printer models has not been verified.
 
 Two macOS-specific details worth knowing if you adapt this:
 
