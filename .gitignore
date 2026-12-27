@@ -1,3 +1,10 @@
 build/
 *.o
 *.oxx
+
+# Local build and packaging artifacts
+*.pkg
+*.zip
+/package/
+/HP-DeskJet-2375-Recovery-Kit/
+build.sh.bak
